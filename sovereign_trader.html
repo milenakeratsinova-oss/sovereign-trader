@@ -1,0 +1,2321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Sovereign Trader</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600&family=DM+Mono:wght@300;400;500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --black: #09090E;
+  --deep: #0F0F17;
+  --surface: #15151F;
+  --surface2: #1C1C28;
+  --border: #252535;
+  --border2: #2E2E42;
+  --gold: #C9A84C;
+  --gold-light: #E8D5A3;
+  --gold-dim: #7A6128;
+  --gold-bg: rgba(201,168,76,0.07);
+  --text: #EDE9E0;
+  --text-dim: #7A7690;
+  --text-mid: #A8A4BE;
+  --green: #2ECC71;
+  --green-bg: rgba(46,204,113,0.1);
+  --red: #E74C3C;
+  --red-bg: rgba(231,76,60,0.1);
+  --yellow: #F5A623;
+  --yellow-bg: rgba(245,166,35,0.1);
+  --teal: #1ABC9C;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--black);
+  color: var(--text);
+  font-family: 'Jost', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── BOTTOM NAV ── */
+.bottom-nav {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: var(--deep);
+  border-top: 1px solid var(--border);
+  display: flex;
+  z-index: 100;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.nav-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 4px 8px;
+  cursor: pointer;
+  color: var(--text-dim);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: color 0.2s;
+  gap: 4px;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.nav-btn .nav-icon { font-size: 18px; line-height: 1; }
+.nav-btn.active { color: var(--gold); }
+.nav-btn.active .nav-icon { filter: drop-shadow(0 0 6px rgba(201,168,76,0.5)); }
+
+/* ── PAGES ── */
+.page { display: none; padding: 0 0 90px; min-height: 100vh; }
+.page.active { display: block; }
+
+/* ── PAGE HEADER ── */
+.page-header {
+  background: var(--deep);
+  padding: 48px 20px 20px;
+  border-bottom: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+}
+
+.page-header::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+
+.page-header h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 28px;
+  font-weight: 300;
+  letter-spacing: 0.06em;
+  color: var(--text);
+  line-height: 1.2;
+}
+
+.page-header h1 em {
+  color: var(--gold);
+  font-style: normal;
+  font-weight: 600;
+}
+
+.page-header p {
+  font-size: 12px;
+  color: var(--text-dim);
+  margin-top: 6px;
+  font-style: italic;
+  line-height: 1.5;
+}
+
+/* ── CONTENT ── */
+.content { padding: 20px 16px; }
+
+/* ── CARDS ── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px;
+  margin-bottom: 14px;
+  position: relative;
+}
+
+.card-gold { border-left: 3px solid var(--gold-dim); }
+
+.card-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--gold);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ── KPI ── */
+.kpi-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.kpi-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+
+.kpi-label { font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-dim); margin-bottom: 6px; }
+.kpi-val { font-family: 'DM Mono', monospace; font-size: 22px; font-weight: 400; color: var(--gold); line-height: 1; }
+.kpi-sub { font-size: 10px; color: var(--text-dim); margin-top: 4px; }
+
+/* ── INPUTS ── */
+input, textarea, select {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  color: var(--text);
+  font-family: 'Jost', sans-serif;
+  font-size: 14px;
+  padding: 12px 14px;
+  outline: none;
+  transition: border-color 0.2s;
+  -webkit-appearance: none;
+}
+
+input:focus, textarea:focus, select:focus { border-color: var(--gold-dim); }
+textarea { resize: vertical; min-height: 90px; line-height: 1.6; }
+select { cursor: pointer; }
+
+.form-group { margin-bottom: 14px; }
+.form-label {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 6px;
+  font-weight: 500;
+}
+
+/* ── BUTTONS ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 13px 24px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s;
+  font-family: 'Jost', sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.btn-full { width: 100%; }
+.btn-gold { background: var(--gold); color: var(--black); }
+.btn-gold:active { background: var(--gold-light); transform: scale(0.98); }
+.btn-ghost { background: transparent; color: var(--gold); border: 1px solid var(--gold-dim); }
+.btn-ghost:active { background: var(--gold-bg); }
+.btn-sm { padding: 8px 16px; font-size: 10px; }
+
+/* ── PROGRESS ── */
+.progress-track { height: 5px; background: var(--surface2); border-radius: 3px; overflow: hidden; margin-top: 8px; }
+.progress-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--gold-dim), var(--gold)); transition: width 0.6s ease; }
+
+/* ── TAGS ── */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.tag-green { background: var(--green-bg); color: var(--green); }
+.tag-yellow { background: var(--yellow-bg); color: var(--yellow); }
+.tag-red { background: var(--red-bg); color: var(--red); }
+.tag-gold { background: var(--gold-bg); color: var(--gold); }
+
+/* ── QUOTE ── */
+.quote-block {
+  border-left: 2px solid var(--gold-dim);
+  padding: 12px 16px;
+  margin: 0 0 16px;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 16px;
+  font-style: italic;
+  color: var(--gold-light);
+  line-height: 1.6;
+}
+
+/* ── CLOSING SENTENCE ── */
+.closing {
+  text-align: center;
+  padding: 18px;
+  background: var(--black);
+  border: 1px solid var(--gold-dim);
+  border-radius: 10px;
+  margin-top: 16px;
+}
+
+.closing p {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 18px;
+  color: var(--gold);
+  font-style: italic;
+}
+
+/* ── ENTRY CARDS ── */
+.entry {
+  background: var(--surface);
+  border-left: 3px solid var(--gold-dim);
+  border-radius: 0 8px 8px 0;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+}
+
+.entry-date { font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-dim); margin-bottom: 8px; }
+.entry-section-label { font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--gold-dim); margin-bottom: 4px; margin-top: 10px; }
+.entry-text { font-size: 13px; line-height: 1.7; color: var(--text); white-space: pre-wrap; }
+
+/* ── SCORECARD TABLE ── */
+.sc-grid { overflow-x: auto; }
+.sc-table { width: 100%; border-collapse: collapse; min-width: 340px; }
+.sc-table th {
+  background: var(--surface2);
+  color: var(--gold);
+  font-size: 8px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 10px 6px;
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+  font-family: 'Jost', sans-serif;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.sc-table td { padding: 10px 6px; border-bottom: 1px solid rgba(37,37,53,0.6); text-align: center; vertical-align: middle; }
+.sc-table tr:last-child td { border-bottom: none; }
+
+.day-label { font-size: 11px; font-weight: 600; color: var(--text); text-align: left; white-space: nowrap; }
+.day-date { font-size: 9px; color: var(--gold-dim); display: block; }
+
+.check-btn { font-size: 22px; cursor: pointer; display: block; transition: transform 0.1s; -webkit-user-select: none; user-select: none; }
+.check-btn:active { transform: scale(1.3); }
+
+.score-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  font-family: 'DM Mono', monospace;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* ── PROTOCOL CARDS ── */
+.protocol-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 14px;
+  overflow: hidden;
+}
+
+.protocol-header {
+  padding: 16px 18px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.protocol-header:active { background: var(--gold-bg); }
+
+.protocol-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--gold);
+}
+
+.protocol-when { font-size: 10px; color: var(--text-dim); margin-top: 2px; letter-spacing: 0.08em; }
+.protocol-chevron { color: var(--text-dim); font-size: 18px; transition: transform 0.3s; flex-shrink: 0; }
+.protocol-card.open .protocol-chevron { transform: rotate(180deg); }
+
+.protocol-body {
+  display: none;
+  padding: 0 18px 18px;
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+}
+
+.protocol-card.open .protocol-body { display: block; }
+
+/* ── GUIDED PRACTICE ── */
+.guided-practice {
+  background: var(--black);
+  border: 1px solid var(--gold-dim);
+  border-radius: 12px;
+  padding: 20px;
+  margin-top: 14px;
+}
+
+.practice-step {
+  display: none;
+  text-align: center;
+  animation: fadeIn 0.4s ease;
+}
+
+.practice-step.active { display: block; }
+
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+.step-number { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--gold-dim); letter-spacing: 0.2em; margin-bottom: 16px; }
+.step-instruction {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px;
+  color: var(--text);
+  line-height: 1.5;
+  margin-bottom: 20px;
+}
+
+.step-instruction em { color: var(--gold); font-style: normal; }
+
+/* ── BREATH CIRCLE ── */
+.breath-circle-wrap { display: flex; justify-content: center; margin: 20px 0; }
+
+.breath-circle {
+  width: 120px; height: 120px;
+  border-radius: 50%;
+  border: 2px solid var(--gold-dim);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 14px;
+  color: var(--gold);
+  letter-spacing: 0.08em;
+  transition: transform 0.8s ease, background 0.8s ease, border-color 0.8s ease;
+  position: relative;
+}
+
+.breath-circle::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  border: 1px solid rgba(201,168,76,0.15);
+}
+
+.breath-circle.inhale {
+  transform: scale(1.4);
+  background: rgba(201,168,76,0.08);
+  border-color: var(--gold);
+}
+
+.breath-circle.hold {
+  transform: scale(1.4);
+  background: rgba(201,168,76,0.12);
+  border-color: var(--gold-light);
+}
+
+.breath-circle.exhale {
+  transform: scale(0.9);
+  background: rgba(201,168,76,0.02);
+  border-color: var(--gold-dim);
+}
+
+/* ── TIMER ── */
+.timer-display {
+  font-family: 'DM Mono', monospace;
+  font-size: 48px;
+  color: var(--gold);
+  text-align: center;
+  margin: 16px 0;
+  letter-spacing: -0.02em;
+}
+
+.timer-label { text-align: center; font-size: 12px; color: var(--text-dim); letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 16px; }
+
+/* ── FINGER ANCHOR ── */
+.anchor-visual {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+  margin: 20px 0;
+  font-size: 60px;
+}
+
+.anchor-pulse {
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 0px rgba(201,168,76,0)); }
+  50% { transform: scale(1.15); filter: drop-shadow(0 0 12px rgba(201,168,76,0.6)); }
+}
+
+/* ── TRADE FORM TOGGLE ── */
+.form-section { margin-bottom: 14px; }
+.form-section-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 12px;
+  color: var(--text-mid);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* ── BALANCE HERO ── */
+.balance-hero {
+  text-align: center;
+  padding: 28px 20px;
+  background: var(--surface);
+  border-radius: 12px;
+  margin-bottom: 14px;
+  position: relative;
+  overflow: hidden;
+}
+
+.balance-hero::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+
+.balance-number {
+  font-family: 'DM Mono', monospace;
+  font-size: 44px;
+  font-weight: 300;
+  color: var(--gold);
+  letter-spacing: -0.02em;
+}
+
+.balance-detail { font-size: 12px; color: var(--text-dim); margin-top: 10px; }
+
+/* ── DIVIDER ── */
+.divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+  margin: 20px 0;
+  opacity: 0.4;
+}
+
+/* ── TOAST ── */
+.toast {
+  position: fixed;
+  bottom: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--surface);
+  border: 1px solid var(--gold-dim);
+  border-radius: 20px;
+  padding: 10px 20px;
+  font-size: 12px;
+  color: var(--gold);
+  z-index: 200;
+  white-space: nowrap;
+  animation: toastIn 0.3s ease;
+  pointer-events: none;
+}
+
+@keyframes toastIn { from { opacity: 0; transform: translateX(-50%) translateY(10px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+
+/* ── SECTION LABEL ── */
+.section-label {
+  font-size: 9px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--gold-dim);
+  margin: 20px 0 10px;
+  font-weight: 500;
+}
+
+/* ── STEP LIST ── */
+.step-list { list-style: none; padding: 0; }
+.step-list li {
+  display: flex;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(37,37,53,0.4);
+  font-size: 13px;
+  color: var(--text);
+  line-height: 1.6;
+  align-items: flex-start;
+}
+.step-list li:last-child { border-bottom: none; }
+.step-num { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--gold); min-width: 22px; margin-top: 2px; }
+
+/* ── TRADE LOG ROW ── */
+.trade-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+  gap: 8px;
+}
+.trade-row:last-child { border-bottom: none; }
+.trade-info { flex: 1; min-width: 0; }
+.trade-info .t-date { font-size: 10px; color: var(--text-dim); }
+.trade-info .t-setup { font-size: 12px; color: var(--text); margin-top: 2px; }
+.trade-info .t-note { font-size: 11px; color: var(--text-dim); margin-top: 2px; font-style: italic; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.trade-pips { font-family: 'DM Mono', monospace; font-size: 18px; font-weight: 500; text-align: right; flex-shrink: 0; }
+
+/* ── IDENTITY QUESTION ── */
+.identity-q {
+  background: var(--surface2);
+  border-radius: 8px;
+  padding: 14px;
+  margin-bottom: 10px;
+  border-left: 3px solid var(--gold-dim);
+}
+.identity-q-text { font-family: 'Cormorant Garamond', serif; font-size: 15px; color: var(--gold-light); font-style: italic; margin-bottom: 10px; line-height: 1.5; }
+
+/* ── LETTERS ── */
+.letter-text {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 15px;
+  line-height: 1.9;
+  color: var(--text);
+  white-space: pre-wrap;
+}
+
+/* ── SCHEDULE ── */
+.schedule-block {
+  display: flex;
+  gap: 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(37,37,53,0.4);
+  align-items: flex-start;
+}
+.schedule-time { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--gold); min-width: 56px; flex-shrink: 0; margin-top: 1px; }
+.schedule-action { font-size: 13px; color: var(--text); line-height: 1.5; flex: 1; }
+.schedule-action strong { color: var(--gold-light); }
+.schedule-note { font-size: 11px; color: var(--text-dim); font-style: italic; margin-top: 3px; }
+
+/* ── COUNTDOWN ── */
+.countdown-display { text-align: center; padding: 16px 0; }
+.countdown-number { font-family: 'DM Mono', monospace; font-size: 64px; color: var(--gold); }
+.countdown-unit { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-dim); margin-top: 4px; }
+
+/* empty state */
+.empty { text-align: center; padding: 40px 20px; color: var(--text-dim); font-style: italic; font-size: 14px; }
+.empty-icon { font-size: 36px; display: block; margin-bottom: 12px; opacity: 0.4; }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════════════════ -->
+<!-- PAGE: DASHBOARD -->
+<!-- ══════════════════════════════════════════════════════════════════════ -->
+<div id="page-dash" class="page active">
+  <div class="page-header">
+    <h1>SOVEREIGN<br><em>TRADER</em></h1>
+    <p>Tulum Immersion · March 16–26, 2026</p>
+  </div>
+  <div class="content">
+
+    <!-- countdown -->
+    <div class="card" style="text-align:center; margin-bottom:14px;">
+      <div class="kpi-label" style="margin-bottom:8px;">Days Until Departure</div>
+      <div id="countdown-days" style="font-family:'DM Mono',monospace;font-size:52px;color:var(--gold);line-height:1;"></div>
+      <div style="font-size:10px;color:var(--text-dim);margin-top:6px;letter-spacing:0.2em;text-transform:uppercase;">Monday, March 16</div>
+    </div>
+
+    <div class="kpi-row">
+      <div class="kpi-card">
+        <div class="kpi-label">Balance</div>
+        <div id="dash-balance" class="kpi-val">$1,500</div>
+        <div class="kpi-sub">Target $4,500</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Total Gain</div>
+        <div id="dash-gain" class="kpi-val" style="font-size:18px;">$0.00</div>
+        <div id="dash-pct" class="kpi-sub">0.0% return</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Avg Score</div>
+        <div id="dash-score" class="kpi-val">—</div>
+        <div class="kpi-sub">out of 5</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Exit Cost</div>
+        <div id="dash-exitcost" class="kpi-val" style="color:var(--red);">0 pips</div>
+        <div class="kpi-sub">left on table</div>
+      </div>
+    </div>
+
+    <!-- progress -->
+    <div class="card">
+      <div class="card-title">⚡ Progress to $4,500</div>
+      <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text-dim);margin-bottom:6px;">
+        <span>$1,500</span>
+        <span id="dash-prog-pct" style="color:var(--gold);">0%</span>
+        <span>$4,500</span>
+      </div>
+      <div class="progress-track" style="height:8px;">
+        <div id="dash-progress" class="progress-fill" style="width:2%;"></div>
+      </div>
+    </div>
+
+    <div class="quote-block">
+      "Your edge is real. Your entry is sound. The only thing standing between you and $4,500 is your willingness to trust what you already know long enough for it to finish."
+    </div>
+
+    <!-- daily checklist -->
+    <div class="card card-gold">
+      <div class="card-title">☀️ Today's Non-Negotiables</div>
+      <div id="todays-checklist"></div>
+    </div>
+
+    <!-- session rules -->
+    <div class="card">
+      <div class="card-title">📐 Session Rules</div>
+      <ul class="step-list">
+        <li><span class="step-num">01</span><span>Maximum <strong style="color:var(--gold)">3 trades</strong> per session</span></li>
+        <li><span class="step-num">02</span><span><strong style="color:var(--red)">2 red trades</strong> = platform closes. No negotiation.</span></li>
+        <li><span class="step-num">03</span><span>Risk <strong style="color:var(--gold)">1%</strong> per trade. Always.</span></li>
+        <li><span class="step-num">04</span><span>Target: <strong style="color:var(--gold)">25 pips</strong>. Set stop + target before touching anything else.</span></li>
+        <li><span class="step-num">05</span><span>Freeze rule: <strong style="color:var(--gold)">hands off keyboard</strong> for 3 full minutes after entry.</span></li>
+        <li><span class="step-num">06</span><span>First pullback = <strong style="color:var(--green)">confirmation</strong>, not threat. You already wrote it down.</span></li>
+        <li><span class="step-num">07</span><span>No setup = close platform. <em style="color:var(--text-dim)">"Protected capital"</em> is a perfect session.</span></li>
+      </ul>
+    </div>
+
+    <div class="closing"><p>"I am still here. I am still building. I am coming."</p></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════════ -->
+<!-- PAGE: SCORECARD -->
+<!-- ══════════════════════════════════════════════════════════════════════ -->
+<div id="page-score" class="page">
+  <div class="page-header">
+    <h1>SOVEREIGNTY<br><em>SCORECARD</em></h1>
+    <p>5 behaviors · 1 point each · Progress lives here, not in the market</p>
+  </div>
+  <div class="content">
+    <div class="quote-block">
+      A 5/5 day with two red trades is still a 5/5 day. Your brain sees the score. It releases dopamine. You come back tomorrow.
+    </div>
+
+    <div class="card" style="padding:14px 10px;">
+      <div class="sc-grid">
+        <table class="sc-table" id="scorecard-table">
+          <thead>
+            <tr>
+              <th style="text-align:left;">Day</th>
+              <th>State</th>
+              <th title="Morning Pages">📝</th>
+              <th title="Pre-Session Ritual">🌅</th>
+              <th title="Freeze Rule">⏸</th>
+              <th title="Evening Release">🕯</th>
+              <th title="Sleep 8hrs">😴</th>
+              <th>Score</th>
+            </tr>
+          </thead>
+          <tbody id="scorecard-body"></tbody>
+        </table>
+      </div>
+      <div style="margin-top:14px;display:flex;gap:16px;flex-wrap:wrap;font-size:10px;color:var(--text-dim);">
+        <span>📝 Morning Pages</span>
+        <span>🌅 Pre-Session Ritual</span>
+        <span>⏸ Freeze Rule</span>
+        <span>🕯 Evening Release</span>
+        <span>😴 Sleep 8hrs</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📊 10-Day Average</div>
+      <div style="text-align:center;padding:12px 0;">
+        <div id="avg-score-display" style="font-family:'DM Mono',monospace;font-size:48px;color:var(--gold);">—</div>
+        <div style="font-size:11px;color:var(--text-dim);letter-spacing:0.15em;text-transform:uppercase;">out of 5.0</div>
+      </div>
+    </div>
+
+    <!-- Day notes -->
+    <div class="card">
+      <div class="card-title">📒 Day Notes</div>
+      <div id="day-notes-container"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════════ -->
+<!-- PAGE: TRADES -->
+<!-- ══════════════════════════════════════════════════════════════════════ -->
+<div id="page-trades" class="page">
+  <div class="page-header">
+    <h1>TRADE<br><em>JOURNAL</em></h1>
+    <p>Every trade autopsy'd · The gap between setup and execution quality is your growth</p>
+  </div>
+  <div class="content">
+
+    <div class="kpi-row">
+      <div class="kpi-card">
+        <div class="kpi-label">Trades</div>
+        <div id="tj-count" class="kpi-val">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Win Rate</div>
+        <div id="tj-winrate" class="kpi-val">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Pips</div>
+        <div id="tj-pips" class="kpi-val">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Exit Cost</div>
+        <div id="tj-exitcost" class="kpi-val" style="color:var(--red);">0</div>
+      </div>
+    </div>
+
+    <button class="btn btn-gold btn-full" onclick="toggleTradeForm()" id="trade-form-btn">+ Log New Trade</button>
+
+    <!-- TRADE FORM -->
+    <div id="trade-form" style="display:none;" class="card" style="margin-top:14px;">
+      <div class="card-title">📝 New Trade Entry</div>
+
+      <div class="form-group">
+        <label class="form-label">Date</label>
+        <input type="date" id="tf-date">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="form-group">
+          <label class="form-label">Session</label>
+          <select id="tf-session">
+            <option>NY</option>
+            <option>ASIA</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">State</label>
+          <select id="tf-state">
+            <option>GREEN</option>
+            <option>YELLOW</option>
+            <option>RED</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Setup Type</label>
+        <select id="tf-setup">
+          <option value="">Select...</option>
+          <option>Liquidity Grab (Stop Hunt)</option>
+          <option>Break & Retest</option>
+        </select>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
+        <div class="form-group">
+          <label class="form-label">Entry</label>
+          <input type="number" id="tf-entry" placeholder="2345.50" step="0.01">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Stop</label>
+          <input type="number" id="tf-stop" placeholder="2344.00" step="0.01">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Target</label>
+          <input type="number" id="tf-target" placeholder="2348.00" step="0.01">
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="form-group">
+          <label class="form-label">Actual Exit</label>
+          <input type="number" id="tf-exit" placeholder="2347.00" step="0.01">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Pips Captured</label>
+          <input type="number" id="tf-pips" placeholder="18">
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="form-group">
+          <label class="form-label">Early Exit Cost (pips)</label>
+          <input type="number" id="tf-exitcost" placeholder="25 minus actual">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Freeze Rule?</label>
+          <select id="tf-freeze">
+            <option>YES ✓</option>
+            <option>NO ✗</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Price after exit (did it reach target?)</label>
+        <input type="text" id="tf-priceafter" placeholder="e.g. Yes, hit 25 pips 8 min later">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="form-group">
+          <label class="form-label">Setup Quality (1–5)</label>
+          <select id="tf-setupq">
+            <option value="">—</option>
+            <option value="1">1 — Forced</option>
+            <option value="2">2 — Weak</option>
+            <option value="3">3 — Decent</option>
+            <option value="4">4 — Strong</option>
+            <option value="5">5 — Textbook</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Execution Quality (1–5)</label>
+          <select id="tf-execq">
+            <option value="">—</option>
+            <option value="1">1 — Poor</option>
+            <option value="2">2 — Weak</option>
+            <option value="3">3 — Decent</option>
+            <option value="4">4 — Clean</option>
+            <option value="5">5 — Perfect</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Trade Thesis (write before entering)</label>
+        <textarea id="tf-thesis" placeholder="Price will pull back to X before reaching my 25 pip target. The pullback is confirmation, not threat. My stop is at X. I do not exit before stop or target."></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Emotional State Note</label>
+        <textarea id="tf-emotion" placeholder="How did your internal state show up in this trade?"></textarea>
+      </div>
+      <div style="display:flex;gap:10px;">
+        <button class="btn btn-gold" style="flex:1;" onclick="saveTrade()">Save Trade</button>
+        <button class="btn btn-ghost" style="flex:1;" onclick="toggleTradeForm()">Cancel</button>
+      </div>
+    </div>
+
+    <!-- EXIT COST TRACKER -->
+    <div class="card" style="margin-top:14px;">
+      <div class="card-title">⚠️ Early Exit Cost Tracker</div>
+      <div style="text-align:center;padding:12px 0;">
+        <div id="exit-cost-total" style="font-family:'DM Mono',monospace;font-size:42px;color:var(--red);">0</div>
+        <div style="font-size:10px;color:var(--text-dim);letter-spacing:0.15em;text-transform:uppercase;margin-top:4px;">Total pips left on table</div>
+        <div style="font-size:11px;color:var(--text-dim);margin-top:8px;font-style:italic;">This number is your accountability partner.</div>
+      </div>
+    </div>
+
+    <!-- trade log -->
+    <div class="card" style="margin-top:14px;">
+      <div class="card-title">📋 Trade Log</div>
+      <div id="trade-log-container">
+        <div class="empty"><span class="empty-icon">📊</span>No trades yet. First session: March 16, NY open 6:30 AM PT.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════════ -->
+<!-- PAGE: ACCOUNT -->
+<!-- ══════════════════════════════════════════════════════════════════════ -->
+<div id="page-account" class="page">
+  <div class="page-header">
+    <h1>ACCOUNT<br><em>TRACKER</em></h1>
+    <p>$1,500 → $4,500 · Every dollar is evidence · Update after every session</p>
+  </div>
+  <div class="content">
+    <div class="balance-hero">
+      <div class="kpi-label">Current Balance</div>
+      <div id="acc-balance" class="balance-number">$1,500.00</div>
+      <div id="acc-target" class="balance-detail">Target: $4,500.00 · Remaining: <span id="acc-remaining">$3,000.00</span></div>
+      <div style="margin-top:16px;">
+        <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text-dim);margin-bottom:6px;">
+          <span>$1,500</span>
+          <span id="acc-prog-pct" style="color:var(--gold);">0%</span>
+          <span>$4,500</span>
+        </div>
+        <div class="progress-track" style="height:6px;"><div id="acc-progress" class="progress-fill" style="width:2%;"></div></div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px;">
+      <div class="kpi-card">
+        <div class="kpi-label">Gain $</div>
+        <div id="acc-gain" class="kpi-val" style="font-size:18px;">$0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Return</div>
+        <div id="acc-pct" class="kpi-val" style="font-size:18px;">0%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">To Target</div>
+        <div id="acc-togo" class="kpi-val" style="font-size:18px;">$3,000</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">💰 Update Balance</div>
+      <div class="form-group">
+        <label class="form-label">New Balance ($)</label>
+        <input type="number" id="acc-new-bal" placeholder="e.g. 1680.00" step="0.01">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Session Note</label>
+        <input type="text" id="acc-note" placeholder="e.g. NY session, 2 trades, +$65">
+      </div>
+      <button class="btn btn-gold btn-full" onclick="updateBalance()">Update Balance</button>
+    </div>
+
+    <div class="card" id="acc-history-card">
+      <div class="card-title">📅 Balance History</div>
+      <div id="acc-history-container"><div class="empty"><span class="empty-icon">📈</span>No entries yet.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════════ -->
+<!-- PAGE: PRACTICES (Body + Identity + Release combined) -->
+<!-- ══════════════════════════════════════════════════════════════════════ -->
+<div id="page-practice" class="page">
+  <div class="page-header">
+    <h1>DAILY<br><em>PRACTICES</em></h1>
+    <p>Body protocols · Identity audit · Evening release · All in one place</p>
+  </div>
+  <div class="content">
+
+    <!-- BODY PROTOCOLS -->
+    <div class="section-label">⚡ Body Protocols — Interactive Guides</div>
+
+    <!-- 1. Physiological Sigh -->
+    <div class="protocol-card" id="proto-sigh">
+      <div class="protocol-header" onclick="toggleProtocol('proto-sigh')">
+        <div>
+          <div class="protocol-title">Physiological Sigh</div>
+          <div class="protocol-when">Use before every trading session</div>
+        </div>
+        <div class="protocol-chevron">▾</div>
+      </div>
+      <div class="protocol-body">
+        <ul class="step-list">
+          <li><span class="step-num">01</span><span>Double inhale through the nose — short first inhale, then a second one to fully top off the lungs</span></li>
+          <li><span class="step-num">02</span><span>Long, slow exhale through the mouth — let it all go</span></li>
+          <li><span class="step-num">03</span><span>Repeat twice total — that's it</span></li>
+        </ul>
+        <div style="font-size:11px;color:var(--text-dim);font-style:italic;margin:10px 0;">Used by Navy SEALs, surgeons, and elite athletes before high-stakes performance. Fastest known method to downregulate the stress response.</div>
+        <div class="guided-practice">
+          <div id="sigh-step" class="practice-step active">
+            <div class="step-number">READY</div>
+            <div class="step-instruction">Sit comfortably.<br>We'll do <em>2 rounds</em>.<br>Follow the circle.</div>
+          </div>
+          <div id="sigh-breath" class="practice-step">
+            <div class="step-number" id="sigh-round-label">ROUND 1 OF 2</div>
+            <div class="breath-circle-wrap">
+              <div class="breath-circle" id="sigh-circle">Inhale</div>
+            </div>
+            <div id="sigh-instruction" class="step-instruction" style="font-size:16px;">Short first inhale...</div>
+          </div>
+          <div id="sigh-done" class="practice-step">
+            <div class="step-number">COMPLETE</div>
+            <div class="step-instruction">✓ Nervous system<br><em>downregulated.</em><br>You are ready.</div>
+          </div>
+          <div style="display:flex;gap:10px;margin-top:14px;">
+            <button class="btn btn-gold" style="flex:1;" onclick="startSigh()" id="sigh-btn">Begin Practice</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Cold Water Reset -->
+    <div class="protocol-card" id="proto-cold">
+      <div class="protocol-header" onclick="toggleProtocol('proto-cold')">
+        <div>
+          <div class="protocol-title">Cold Water Reset</div>
+          <div class="protocol-when">After a red trade or emotional moment</div>
+        </div>
+        <div class="protocol-chevron">▾</div>
+      </div>
+      <div class="protocol-body">
+        <ul class="step-list">
+          <li><span class="step-num">01</span><span>Go to a sink. Run cold water.</span></li>
+          <li><span class="step-num">02</span><span>Wrists and forearms under cold water for 30 seconds — or cold water on your face</span></li>
+          <li><span class="step-num">03</span><span>Activates the dive reflex — drops heart rate rapidly</span></li>
+          <li><span class="step-num">04</span><span>Interrupts the cortisol spike before it leads to revenge trading</span></li>
+        </ul>
+        <div class="guided-practice">
+          <div id="cold-ready" class="practice-step active">
+            <div class="step-number">READY</div>
+            <div class="step-instruction">Go to the sink.<br>Turn on <em>cold water.</em><br>Press Start when ready.</div>
+          </div>
+          <div id="cold-running" class="practice-step">
+            <div class="step-number" id="cold-phase-label">HOLD YOUR WRISTS UNDER</div>
+            <div class="timer-display" id="cold-timer">30</div>
+            <div class="timer-label">Seconds remaining</div>
+            <div class="step-instruction" style="font-size:14px;">Breathe slowly.<br>Feel the cortisol spike <em>dropping.</em></div>
+          </div>
+          <div id="cold-done" class="practice-step">
+            <div class="step-number">COMPLETE</div>
+            <div class="step-instruction">✓ Heart rate lowered.<br>Cortisol interrupted.<br><em>You are reset.</em></div>
+          </div>
+          <div style="margin-top:14px;">
+            <button class="btn btn-gold btn-full" onclick="startCold()" id="cold-btn">Start 30-Second Reset</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Freeze Rule Breath -->
+    <div class="protocol-card" id="proto-freeze">
+      <div class="protocol-header" onclick="toggleProtocol('proto-freeze')">
+        <div>
+          <div class="protocol-title">Freeze Rule Breath</div>
+          <div class="protocol-when">During the 3-minute hold after entry</div>
+        </div>
+        <div class="protocol-chevron">▾</div>
+      </div>
+      <div class="protocol-body">
+        <ul class="step-list">
+          <li><span class="step-num">01</span><span>Inhale for <strong>4 counts</strong></span></li>
+          <li><span class="step-num">02</span><span>Exhale for <strong>8 counts</strong> — twice as long as the inhale</span></li>
+          <li><span class="step-num">03</span><span>Continue for the full 3 minutes while your hands stay off the keyboard</span></li>
+          <li><span class="step-num">04</span><span>Keeps your prefrontal cortex online — the rational brain. Prevents the amygdala from closing the trade early.</span></li>
+        </ul>
+        <div class="guided-practice">
+          <div id="freeze-ready" class="practice-step active">
+            <div class="step-number">TRADE ENTERED</div>
+            <div class="step-instruction"><em>Hands off keyboard.</em><br>Start the 3-minute<br>freeze timer.</div>
+          </div>
+          <div id="freeze-running" class="practice-step">
+            <div class="step-number" id="freeze-breath-phase">EXHALE</div>
+            <div class="breath-circle-wrap">
+              <div class="breath-circle" id="freeze-circle">...</div>
+            </div>
+            <div class="timer-display" id="freeze-timer">3:00</div>
+            <div class="timer-label">Freeze time remaining</div>
+            <div style="font-size:12px;color:var(--text-dim);font-style:italic;text-align:center;">The pullback is confirmation, not threat.<br>You already wrote this down.</div>
+          </div>
+          <div id="freeze-done" class="practice-step">
+            <div class="step-number">FREEZE COMPLETE</div>
+            <div class="step-instruction">✓ 3 minutes held.<br>Prefrontal cortex <em>online.</em><br>Now assess with clarity.</div>
+          </div>
+          <div style="margin-top:14px;">
+            <button class="btn btn-gold btn-full" onclick="startFreeze()" id="freeze-btn">Start 3-Minute Freeze</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. Somatic Shake -->
+    <div class="protocol-card" id="proto-shake">
+      <div class="protocol-header" onclick="toggleProtocol('proto-shake')">
+        <div>
+          <div class="protocol-title">Somatic Shake</div>
+          <div class="protocol-when">Before evening release practice</div>
+        </div>
+        <div class="protocol-chevron">▾</div>
+      </div>
+      <div class="protocol-body">
+        <ul class="step-list">
+          <li><span class="step-num">01</span><span>Stand up from your desk or chair</span></li>
+          <li><span class="step-num">02</span><span>Shake your hands and arms loosely for 30 seconds — let them hang and bounce</span></li>
+          <li><span class="step-num">03</span><span>Let the shake move through your whole body if it wants to</span></li>
+          <li><span class="step-num">04</span><span>Animals do this instinctively after threat. Humans stopped. Trauma researcher Peter Levine documented this as one of the most effective ways to discharge stored stress.</span></li>
+        </ul>
+        <div class="guided-practice">
+          <div id="shake-ready" class="practice-step active">
+            <div class="step-number">READY</div>
+            <div class="step-instruction"><em>Stand up.</em><br>Shake hands and arms.<br>Press Start.</div>
+          </div>
+          <div id="shake-running" class="practice-step">
+            <div class="step-number">SHAKE IT ALL OUT</div>
+            <div style="text-align:center;font-size:64px;margin:16px 0;animation:pulse 0.5s infinite;">🙌</div>
+            <div class="timer-display" id="shake-timer">30</div>
+            <div class="timer-label">Seconds — let it move</div>
+            <div class="step-instruction" style="font-size:13px;color:var(--text-dim);">Hands, arms, let the body join.<br>You are <em>discharging</em> the day.</div>
+          </div>
+          <div id="shake-done" class="practice-step">
+            <div class="step-number">COMPLETE</div>
+            <div class="step-instruction">✓ Stored stress<br><em>discharged.</em><br>Ready to release.</div>
+          </div>
+          <div style="margin-top:14px;">
+            <button class="btn btn-gold btn-full" onclick="startShake()" id="shake-btn">Start 30-Second Shake</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. Tulum Anchor -->
+    <div class="protocol-card" id="proto-anchor">
+      <div class="protocol-header" onclick="toggleProtocol('proto-anchor')">
+        <div>
+          <div class="protocol-title">Sovereign Anchor</div>
+          <div class="protocol-when">Install in Tulum · Use everywhere, forever</div>
+        </div>
+        <div class="protocol-chevron">▾</div>
+      </div>
+      <div class="protocol-body">
+
+        <div style="background:var(--surface2);border-radius:8px;padding:14px;margin-bottom:14px;border-left:3px solid var(--gold-dim);">
+          <div style="font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold-dim);margin-bottom:8px;">What This Is</div>
+          <div style="font-size:13px;color:var(--text);line-height:1.7;">This is a technique from peak performance psychology used by elite athletes, surgeons, and special forces operators. You are creating a <strong style="color:var(--gold-light);">physical trigger</strong> — a body-based shortcut that calls back your peak state on demand. Once installed, it works anywhere. At your desk in Portland. In a volatile session. The moment your hand wants to close the trade early. You press. Your nervous system remembers.</div>
+        </div>
+
+        <div style="font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold-dim);margin-bottom:10px;">Phase 1 — Installation (Tulum, Days 1–3)</div>
+        <ul class="step-list" style="margin-bottom:16px;">
+          <li><span class="step-num">01</span><span>You cannot install this on purpose. You can only <strong style="color:var(--gold-light);">wait for the moment.</strong> It will come — morning air hitting you right, yoga opening something, the ocean doing what oceans do, Lucy running on the beach, a session where everything clicked.</span></li>
+          <li><span class="step-num">02</span><span>When that feeling arrives — that expansive, clear, sovereign, alive feeling — <strong style="color:var(--gold-light);">do not rush past it.</strong> Stop. Close your eyes if you can. Let it fill you completely.</span></li>
+          <li><span class="step-num">03</span><span>While fully inside the feeling: <strong style="color:var(--gold-light);">press your right thumb and index finger together firmly.</strong> Hold the press for the full 10 seconds. Keep inhabiting the feeling — the warmth, the clarity, the knowing that you are exactly where you are supposed to be.</span></li>
+          <li><span class="step-num">04</span><span>Release. The anchor is set. You can reinforce it by repeating this in other peak moments during Tulum — after a clean 25-pip trade, after a powerful yoga practice, at sunset. Each repetition deepens the neural pathway.</span></li>
+          <li><span class="step-num">05</span><span>The physical gesture — thumb and index finger together — is now a direct line to that state. Your nervous system stored it there. You can call it back any time.</span></li>
+        </ul>
+
+        <div style="font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold-dim);margin-bottom:10px;">Phase 2 — Daily Activation (Everywhere, Forever)</div>
+        <ul class="step-list" style="margin-bottom:16px;">
+          <li><span class="step-num">01</span><span><strong style="color:var(--gold-light);">Before every session</strong> — press before you open the platform. You are not the tired woman, the anxious woman, the woman who woke up with night sweats. You are the woman on the Tulum morning. Trade from there.</span></li>
+          <li><span class="step-num">02</span><span><strong style="color:var(--gold-light);">After a red trade</strong> — before you decide whether to take trade 2. Press. Return to center. Make the next decision from sovereignty, not reactivity.</span></li>
+          <li><span class="step-num">03</span><span><strong style="color:var(--gold-light);">During the freeze rule</strong> — when you're 2 minutes in and the trade is pulling back and your hand wants to close it — press the anchor. Feel the beach. Your prefrontal cortex comes back online. You hold.</span></li>
+          <li><span class="step-num">04</span><span><strong style="color:var(--gold-light);">In Portland mornings</strong> — when the grey sky and the cold make Tulum feel like a dream — press the anchor before you begin. It is not a dream. It is wired into your body. You carry it with you.</span></li>
+          <li><span class="step-num">05</span><span><strong style="color:var(--gold-light);">Anywhere, any time</strong> — difficult conversation, moment of self-doubt, before NUNM classes, whenever you need to remember who you are. One press. She's there.</span></li>
+        </ul>
+
+        <div style="font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold-dim);margin-bottom:10px;">Phase 3 — Guided Activation Practice</div>
+        <div style="font-size:12px;color:var(--text-dim);font-style:italic;margin-bottom:12px;">Use this daily until the gesture becomes automatic. Takes about 7 days of repetition.</div>
+
+        <div class="guided-practice">
+          <div id="anchor-ready" class="practice-step active">
+            <div class="step-number">READY TO ANCHOR</div>
+            <div class="anchor-visual">
+              <span>👆</span><span style="font-size:30px;color:var(--gold);">+</span><span>👍</span>
+            </div>
+            <div class="step-instruction">Right thumb &<br>index finger together.<br>Press firmly. <em>Hold.</em></div>
+            <div style="font-size:12px;color:var(--text-dim);margin-top:12px;font-style:italic;">Close your eyes if you can.<br>Bring Tulum into your body.</div>
+          </div>
+          <div id="anchor-holding" class="practice-step">
+            <div class="step-number">HOLD — INHABIT THE FEELING</div>
+            <div class="anchor-visual">
+              <span class="anchor-pulse">🤌</span>
+            </div>
+            <div class="timer-display" id="anchor-timer">10</div>
+            <div style="font-size:13px;color:var(--gold-light);font-family:'Cormorant Garamond',serif;font-style:italic;text-align:center;line-height:1.7;margin-top:8px;">
+              The warm morning air.<br>
+              The ocean. Lucy.<br>
+              The clarity after yoga.<br>
+              The session that clicked.<br>
+              <em>You are sovereign. You are here.</em>
+            </div>
+          </div>
+          <div id="anchor-done" class="practice-step">
+            <div class="step-number">ANCHORED</div>
+            <div class="anchor-visual" style="font-size:48px;">✨</div>
+            <div class="step-instruction">Peak state<br><em>accessed.</em><br>Now trade from here.</div>
+            <div style="font-size:12px;color:var(--text-dim);margin-top:10px;font-style:italic;">This state is always available.<br>One press. Any time. Any place.</div>
+          </div>
+          <div style="margin-top:14px;">
+            <button class="btn btn-gold btn-full" onclick="startAnchor()" id="anchor-btn">Activate Anchor</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <div class="section-label">🌅 Identity Audit — Daily Morning Practice</div>
+
+    <div class="quote-block">
+      2 minutes. Every morning. Rewire your self-concept with evidence, not hope.
+    </div>
+
+    <div class="card">
+      <div class="card-title">☀️ Today's Audit</div>
+      <div id="audit-today-date" style="font-size:10px;color:var(--gold-dim);letter-spacing:0.15em;text-transform:uppercase;margin-bottom:16px;"></div>
+
+      <div class="identity-q">
+        <div class="identity-q-text">"Who am I becoming?"</div>
+        <textarea id="ia-q1" placeholder='e.g. "I am becoming a woman who trusts her edge completely and lets her wins complete."' style="min-height:70px;"></textarea>
+      </div>
+
+      <div class="identity-q">
+        <div class="identity-q-text">"What is the evidence from yesterday that she exists?"</div>
+        <textarea id="ia-q2" placeholder='Specific. Evidence-based. e.g. "I held through the pullback on the 9:47 trade and hit my full 25 pips."' style="min-height:70px;"></textarea>
+      </div>
+
+      <div class="identity-q">
+        <div class="identity-q-text">"What is the one thing she does today that yesterday's version didn't?"</div>
+        <textarea id="ia-q3" placeholder='One behavior. e.g. "She writes the trade thesis before every entry without exception."' style="min-height:70px;"></textarea>
+      </div>
+
+      <button class="btn btn-gold btn-full" onclick="saveIdentityAudit()" style="margin-top:8px;">Save Today's Audit</button>
+    </div>
+
+    <div id="ia-history" style="display:none;">
+      <div class="section-label">📖 Previous Audits</div>
+      <div id="ia-history-container"></div>
+    </div>
+
+    <div class="divider"></div>
+    <div class="section-label">🕯 Evening Release — Nightly Practice</div>
+
+    <div class="quote-block" style="font-size:14px;">
+      Release and surrender. You cannot change the past. The present and the future are yours.
+    </div>
+
+    <div class="card">
+      <div class="card-title">🌙 Tonight's Release</div>
+      <div id="release-today-date" style="font-size:10px;color:var(--gold-dim);letter-spacing:0.15em;text-transform:uppercase;margin-bottom:16px;"></div>
+
+      <div class="form-group">
+        <label class="form-label">What I did well today</label>
+        <textarea id="rel-well" placeholder="Not what went well — what YOU did well. Agency. Ownership. Be specific." style="min-height:90px;"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">What I am releasing from today</label>
+        <textarea id="rel-release" placeholder="A trade you're replaying. A feeling you're carrying. A thought that wants to loop. Write it. Release it." style="min-height:90px;"></textarea>
+      </div>
+
+      <button class="btn btn-gold btn-full" onclick="saveRelease()">Release &amp; Close the Day</button>
+
+      <div class="closing" style="margin-top:16px;"><p>"I am still here. I am still building. I am coming."</p></div>
+    </div>
+
+    <div id="release-history" style="display:none;">
+      <div class="section-label">📖 Release Archive</div>
+      <div id="release-history-container"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════════ -->
+<!-- PAGE: LETTERS + SCHEDULE -->
+<!-- ══════════════════════════════════════════════════════════════════════ -->
+<div id="page-letters" class="page">
+  <div class="page-header">
+    <h1>LETTERS &amp;<br><em>SCHEDULE</em></h1>
+    <p>Weekly letter to the woman you are becoming · Daily operating schedule</p>
+  </div>
+  <div class="content">
+
+    <div class="section-label">✉️ Weekly Letter — Every Sunday</div>
+
+    <div class="quote-block">
+      By week 8 you will have a document that shows you — in your own words — the full arc of a woman rebuilding her life from the inside out.
+    </div>
+
+    <div class="card">
+      <div class="card-title">✉️ Write This Week's Letter</div>
+      <div class="form-group">
+        <label class="form-label">Week Of</label>
+        <input type="date" id="letter-date">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Your Letter to Her</label>
+        <textarea id="letter-body" placeholder="To the woman I am becoming,
+
+This week I want to tell you what happened — what I built, what I struggled with, what I released, what shifted in my body.
+
+What the scorecard showed:
+
+What the early exit tracker cost me:
+
+What changed in my nervous system:
+
+What I proved this week:
+
+I am still here. I am still building. I am coming.
+
+With love,
+Milena" style="min-height:320px;font-family:'Cormorant Garamond',serif;font-size:15px;line-height:1.9;"></textarea>
+      </div>
+      <button class="btn btn-gold btn-full" onclick="saveLetter()">Save Letter</button>
+    </div>
+
+    <div id="letters-history" style="display:none;">
+      <div class="section-label">📚 Letters Archive</div>
+      <div id="letters-history-container"></div>
+    </div>
+
+    <div class="divider"></div>
+    <div class="section-label">🗓 Daily Operating Schedule</div>
+
+    <div class="card card-gold">
+      <div class="card-title">🌅 Morning Block</div>
+      <div>
+        <div class="schedule-block">
+          <div class="schedule-time">5:30</div>
+          <div class="schedule-action"><strong>Wake</strong>
+            <div class="schedule-note">One hand on chest. 3 breaths. One sentence of intention. No screens yet.</div>
+          </div>
+        </div>
+        <div class="schedule-block">
+          <div class="schedule-time">5:45</div>
+          <div class="schedule-action"><strong>Lucy's morning + somatic reset</strong>
+            <div class="schedule-note">Bare feet on earth if possible. Release whatever the night carried. Breathe it out.</div>
+          </div>
+        </div>
+        <div class="schedule-block">
+          <div class="schedule-time">6:15</div>
+          <div class="schedule-action"><strong>Morning Pages</strong>
+            <div class="schedule-note">3 pages longhand. Stream of consciousness. Empty the vessel before filling it with intention.</div>
+          </div>
+        </div>
+        <div class="schedule-block">
+          <div class="schedule-time">7:00</div>
+          <div class="schedule-action"><strong>Identity Audit</strong>
+            <div class="schedule-note">2 minutes. 3 questions. Who am I becoming. Evidence. Today's one behavior.</div>
+          </div>
+        </div>
+        <div class="schedule-block">
+          <div class="schedule-time">7:15</div>
+          <div class="schedule-action"><strong>Yoga or beach walk</strong>
+            <div class="schedule-note">Nervous system calibration. Your body decides which one it needs.</div>
+          </div>
+        </div>
+        <div class="schedule-block">
+          <div class="schedule-time">8:15</div>
+          <div class="schedule-action"><strong>Breakfast — no scrolling</strong>
+            <div class="schedule-note">Protect dopamine baseline before the session. Real food. Protein.</div>
+          </div>
+        </div>
+        <div class="schedule-block">
+          <div class="schedule-time">8:30</div>
+          <div class="schedule-action"><strong>Pre-session ritual</strong>
+            <div class="schedule-note">Charts · levels · directional thesis · state assessment (Green/Yellow/Red) · write trade thesis template · Physiological Sigh · Tulum Anchor</div>
+          </div>
+        </div>
+        <div class="schedule-block">
+          <div class="schedule-time">9:30</div>
+          <div class="schedule-action" style="color:var(--gold);"><strong>NY SESSION OPENS</strong>
+            <div class="schedule-note" style="color:var(--text-dim);">Max 3 trades · 2 red = close platform · Freeze rule · 25 pip target</div>
+          </div>
+        </div>
+        <div class="schedule-block">
+          <div class="schedule-time">11:30</div>
+          <div class="schedule-action"><strong>Journal immediately</strong>
+            <div class="schedule-note">Before anything else. Log trade · autopsy · update exit cost tracker · score scorecard behavior.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card card-gold">
+      <div class="card-title">☀️ Midday Block</div>
+      <div>
+        <div class="schedule-block">
+          <div class="schedule-time">12:00</div>
+          <div class="schedule-action"><strong>Sovereign rest</strong>
+            <div class="schedule-note">Beach. Pool. Lucy. Ocean. No charts. No replays. Your nervous system is integrating. This is part of the system.</div>
+          </div>
+        </div>
+        <div class="schedule-block">
+          <div class="schedule-time">5:00</div>
+          <div class="schedule-action"><strong>Study hour</strong>
+            <div class="schedule-note">30 min bar replay on TradingView — watch setups complete. 30 min NUNM reading. You arrive in September already ahead.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card card-gold">
+      <div class="card-title">🌙 Evening Block</div>
+      <div>
+        <div class="schedule-block">
+          <div class="schedule-time">7:00</div>
+          <div class="schedule-action"><strong>Dinner</strong>
+            <div class="schedule-note">Eaten slowly. One word check-in written in journal — how did today feel? Not perform — feel.</div>
+          </div>
+        </div>
+        <div class="schedule-block">
+          <div class="schedule-time">8:30</div>
+          <div class="schedule-action"><strong>Pre-session ritual</strong>
+            <div class="schedule-note">Identical to morning. Same reverence. Physiological Sigh · Anchor.</div>
+          </div>
+        </div>
+        <div class="schedule-block">
+          <div class="schedule-time">9:00</div>
+          <div class="schedule-action" style="color:var(--gold);"><strong>ASIA SESSION</strong>
+            <div class="schedule-note" style="color:var(--text-dim);">While everyone else sleeps off dinner. Same rules. More selective, not less disciplined.</div>
+          </div>
+        </div>
+        <div class="schedule-block">
+          <div class="schedule-time">11:00</div>
+          <div class="schedule-action"><strong>Closing ritual</strong>
+            <div class="schedule-note">Trade log · Somatic Shake · Evening Release practice · "What I did well / What I release"</div>
+          </div>
+        </div>
+        <div class="schedule-block">
+          <div class="schedule-time">11:30</div>
+          <div class="schedule-action"><strong>Sleep</strong>
+            <div class="schedule-note">No screens. Window open. One hand on chest. Full circle. You came full circle today.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="closing"><p>"I am still here. I am still building. I am coming."</p></div>
+
+    <div class="divider"></div>
+    <div class="section-label">🏠 Portland — The 60-Day Chapter (March 27 onward)</div>
+
+    <div class="quote-block">
+      You land. You unpack. You sleep. The next morning at 5:30 AM — you begin. Not when you feel ready. The morning after.
+    </div>
+
+    <div style="background:var(--surface2);border-radius:10px;padding:16px;margin-bottom:14px;border-left:3px solid var(--gold-dim);">
+      <div style="font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold-dim);margin-bottom:10px;">The Frame</div>
+      <div style="font-size:13px;color:var(--text);line-height:1.8;">Tulum installed the system. Portland proves it was real. The environment changes — the grey sky, the familiar walls, the absence of ocean. The operating system does not. You are not returning to the old life. You are arriving in the new one. The workspace is ready. The desk is there. Lucy is home. You are plug and play.</div>
+    </div>
+
+    <!-- Portland Time Zone -->
+    <div class="card card-gold">
+      <div class="card-title">⏰ Portland Time Zone — Pacific Time</div>
+      <div>
+        <div class="schedule-block">
+          <div class="schedule-time" style="color:var(--green);">6:30 AM</div>
+          <div class="schedule-action"><strong style="color:var(--green);">NY SESSION OPENS</strong>
+            <div class="schedule-note">Prime window: 6:30–8:30 AM. Gold moves. Liquidity is real. Setups are clean. You're done before the city wakes up.</div>
+          </div>
+        </div>
+        <div class="schedule-block">
+          <div class="schedule-time" style="color:var(--gold);">6:00 PM</div>
+          <div class="schedule-action"><strong style="color:var(--gold);">ASIA SESSION OPENS</strong>
+            <div class="schedule-note">6:00–10:00 PM PT. From your home office. Same rules. More selective on slower nights. Quality over quantity always.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Portland Daily Schedule -->
+    <div class="card card-gold">
+      <div class="card-title">🌅 Portland Morning Block</div>
+      <div>
+        <div class="schedule-block">
+          <div class="schedule-time">5:30</div>
+          <div class="schedule-action"><strong>Wake</strong>
+            <div class="schedule-note">One hand on chest. Three breaths. One intention. No screens for 30 minutes. Protect the instrument before you play it.</div>
+          </div>
+        </div>
+        <div class="schedule-block">
+          <div class="schedule-time">5:45</div>
+          <div class="schedule-action"><strong>Lucy's morning</strong>
+            <div class="schedule-note">Outside. Fresh air. Release whatever the night carried. This is your grounding before the session.</div>
+          </div>
+        </div>
+        <div class="schedule-block">
+          <div class="schedule-time">5:55</div>
+          <div class="schedule-action"><strong>Morning Pages</strong>
+            <div class="schedule-note">3 pages. Longhand. Everything in your head onto the page. Empty the vessel.</div>
+          </div>
+        </div>
+        <div class="schedule-block">
+          <div class="schedule-time">6:10</div>
+          <div class="schedule-action"><strong>Identity Audit + Pre-Session Ritual</strong>
+            <div class="schedule-note">3 questions · State assessment · Charts · Levels · Directional thesis · Trade thesis template · Physiological Sigh · Sovereign Anchor</div>
+          </div>
+        </div>
+        <div class="schedule-block">
+          <div class="schedule-time">6:30</div>
+          <div class="schedule-action" style="color:var(--green);"><strong>NY SESSION — HOME OFFICE DESK</strong>
+            <div class="schedule-note" style="color:var(--text-dim);">Max 3 trades · 2 red = close platform · Freeze rule · 25 pip target · Trust the setup to finish</div>
+          </div>
+        </div>
+        <div class="schedule-block">
+          <div class="schedule-time">8:30</div>
+          <div class="schedule-action"><strong>Session closed · Journal immediately</strong>
+            <div class="schedule-note">Trade autopsy · Update exit cost tracker · Score 3 morning behaviors on scorecard · Close the platform.</div>
+          </div>
+        </div>
+        <div class="schedule-block">
+          <div class="schedule-time">9:00</div>
+          <div class="schedule-action"><strong>Yoga — non-negotiable</strong>
+            <div class="schedule-note">9:00 or 10:30. This is nervous system recovery, not a reward. You trade better after this. It is part of the system.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card card-gold">
+      <div class="card-title">☀️ Portland Midday Block</div>
+      <div>
+        <div class="schedule-block">
+          <div class="schedule-time">12:00</div>
+          <div class="schedule-action"><strong>Rest — no charts</strong>
+            <div class="schedule-note">NUNM reading, Lucy, food, living. Your subconscious is integrating the morning session. Do not rob it.</div>
+          </div>
+        </div>
+        <div class="schedule-block">
+          <div class="schedule-time">4:30</div>
+          <div class="schedule-action"><strong>Study hour</strong>
+            <div class="schedule-note">30 min TradingView bar replay — watch setups complete, train the hold. 30 min NUNM preparation.</div>
+          </div>
+        </div>
+        <div class="schedule-block">
+          <div class="schedule-time">5:30</div>
+          <div class="schedule-action"><strong>Pre-session ritual — Asia prep</strong>
+            <div class="schedule-note">Same protocol as morning. Charts · levels · thesis · state check · Physiological Sigh · Anchor. The market doesn't know it's evening.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card card-gold">
+      <div class="card-title">🌙 Portland Evening Block</div>
+      <div>
+        <div class="schedule-block">
+          <div class="schedule-time">6:00</div>
+          <div class="schedule-action" style="color:var(--gold);"><strong>ASIA SESSION — HOME OFFICE</strong>
+            <div class="schedule-note" style="color:var(--text-dim);">Same rules. Same discipline. If gold is slow, you are more selective — not less present. No setup = protected capital.</div>
+          </div>
+        </div>
+        <div class="schedule-block">
+          <div class="schedule-time">8:00</div>
+          <div class="schedule-action"><strong>Session closed · Journal</strong>
+            <div class="schedule-note">Trade autopsy · Exit cost tracker · Score remaining behaviors · Close the desk physically — not just mentally.</div>
+          </div>
+        </div>
+        <div class="schedule-block">
+          <div class="schedule-time">9:00</div>
+          <div class="schedule-action"><strong>Closing ritual</strong>
+            <div class="schedule-note">Somatic shake · Evening Release · "What I did well / What I release" · Closing sentence.</div>
+          </div>
+        </div>
+        <div class="schedule-block">
+          <div class="schedule-time">9:30</div>
+          <div class="schedule-action"><strong>Sleep protocol</strong>
+            <div class="schedule-note">No screens. One hand on chest. You came full circle today. The day is complete. The threat has passed. You are building.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 60-Day Arc -->
+    <div class="card">
+      <div class="card-title">📈 The 60-Day Arc</div>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div style="background:var(--surface2);border-radius:8px;padding:14px;border-left:3px solid var(--gold-dim);">
+          <div style="font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:var(--gold);margin-bottom:6px;">Days 1–15 · Installation</div>
+          <div style="font-size:13px;color:var(--text);line-height:1.7;">The system is new in this environment. The grey Portland sky is not Tulum. Some mornings will feel mechanical. Press the anchor anyway. The Tulum state is in your body — not in the location. Write your scorecard every day. Watch the numbers. The feedback loop is running.</div>
+        </div>
+        <div style="background:var(--surface2);border-radius:8px;padding:14px;border-left:3px solid var(--yellow);">
+          <div style="font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:var(--yellow);margin-bottom:6px;">Days 16–30 · The Data Speaks</div>
+          <div style="font-size:13px;color:var(--text);line-height:1.7;">Your exit cost tracker has a real number. Your state log shows patterns. You know which sessions you trade best and which you should have closed early. The bar replay practice is making pullbacks feel familiar. You notice your holds getting longer. The account is moving.</div>
+        </div>
+        <div style="background:var(--surface2);border-radius:8px;padding:14px;border-left:3px solid var(--green);">
+          <div style="font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:var(--green);margin-bottom:6px;">Days 31–45 · Identity Shift</div>
+          <div style="font-size:13px;color:var(--text);line-height:1.7;">The system becomes yours. You stop thinking about the rules and start living them. You wake up and move through the morning without consulting the schedule — it's just who you are now. Your entries were always good. Your exits are catching up. This is where the account moves with real momentum.</div>
+        </div>
+        <div style="background:var(--surface2);border-radius:8px;padding:14px;border-left:3px solid var(--gold);">
+          <div style="font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:var(--gold);margin-bottom:6px;">Days 46–60 · Unrecognizable</div>
+          <div style="font-size:13px;color:var(--text);line-height:1.7;">You are not the same trader who boarded the plane to Tulum. You have 60 days of scorecards, trade autopsies, identity audits, weekly letters, and a balance tracker showing you exactly what trusting yourself is worth. You don't need motivation. You have proof. NUNM starts in September. You are arriving ahead.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sunday Recalibration -->
+    <div class="card card-gold">
+      <div class="card-title">📅 Sunday Recalibration — Every Week</div>
+      <ul class="step-list">
+        <li><span class="step-num">01</span><span>Review your <strong style="color:var(--gold-light);">scorecard</strong> for the week — average score, which behaviors slipped and why</span></li>
+        <li><span class="step-num">02</span><span>Review your <strong style="color:var(--gold-light);">exit cost tracker</strong> — what did trusting yourself earn? What did not trusting yourself cost?</span></li>
+        <li><span class="step-num">03</span><span>Review your <strong style="color:var(--gold-light);">trade autopsies</strong> — what pattern is emerging between setup quality and execution quality?</span></li>
+        <li><span class="step-num">04</span><span>Write your <strong style="color:var(--gold-light);">weekly letter</strong> — one page to the woman you are becoming. Past tense. Evidence-based.</span></li>
+        <li><span class="step-num">05</span><span>Set <strong style="color:var(--gold-light);">one specific intention</strong> for the coming week. Not a goal. A behavior. One thing she does that last week's version didn't.</span></li>
+      </ul>
+      <div style="font-size:12px;color:var(--text-dim);font-style:italic;margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">This is not a performance review. This is a navigation check. 45 minutes. Every Sunday. This is where the compounding happens.</div>
+    </div>
+
+    <!-- Portland Anchor Note -->
+    <div style="background:var(--surface2);border-radius:10px;padding:16px;margin-bottom:14px;border:1px solid var(--gold-dim);">
+      <div style="font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold);margin-bottom:10px;">A Note on the Anchor in Portland</div>
+      <div style="font-size:13px;color:var(--text);line-height:1.8;">On the grey mornings — and there will be grey mornings — when Portland feels like the opposite of Tulum, when the warmth feels far away, when the nervous system wants to run its old patterns — press the anchor before you open your platform.<br><br>You are not pretending Tulum is still happening. You are accessing a state that now lives in your body. The beach is not the state. <em style="color:var(--gold-light);">You</em> are the state. You built it. It travels with you. It is yours.</div>
+    </div>
+
+    <div class="closing"><p>"The woman who walks off that plane doesn't need conditions to be perfect. She is the condition."</p></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════════ -->
+<!-- BOTTOM NAV -->
+<!-- ══════════════════════════════════════════════════════════════════════ -->
+<nav class="bottom-nav">
+  <div class="nav-btn active" onclick="showPage('dash')" id="nav-dash">
+    <span class="nav-icon">⚡</span>
+    <span>Home</span>
+  </div>
+  <div class="nav-btn" onclick="showPage('score')" id="nav-score">
+    <span class="nav-icon">📋</span>
+    <span>Scorecard</span>
+  </div>
+  <div class="nav-btn" onclick="showPage('trades')" id="nav-trades">
+    <span class="nav-icon">📊</span>
+    <span>Trades</span>
+  </div>
+  <div class="nav-btn" onclick="showPage('account')" id="nav-account">
+    <span class="nav-icon">💰</span>
+    <span>Account</span>
+  </div>
+  <div class="nav-btn" onclick="showPage('practice')" id="nav-practice">
+    <span class="nav-icon">🌿</span>
+    <span>Practice</span>
+  </div>
+  <div class="nav-btn" onclick="showPage('letters')" id="nav-letters">
+    <span class="nav-icon">✉️</span>
+    <span>Letters</span>
+  </div>
+</nav>
+
+<!-- TOAST -->
+<div id="toast" class="toast" style="display:none;"></div>
+
+<script>
+// ── DATA LAYER (localStorage) ─────────────────────────────────────────────
+const DB = {
+  get(k, def) {
+    try { const v = localStorage.getItem('st_'+k); return v ? JSON.parse(v) : def; }
+    catch { return def; }
+  },
+  set(k, v) { try { localStorage.setItem('st_'+k, JSON.stringify(v)); } catch {} }
+};
+
+const DAYS = ['Day 1','Day 2','Day 3','Day 4','Day 5','Day 6','Day 7','Day 8','Day 9','Day 10'];
+const DAY_DATES = ['Mar 16','Mar 17','Mar 18','Mar 19','Mar 20','Mar 21','Mar 22','Mar 23','Mar 24','Mar 25'];
+
+function today() { return new Date().toISOString().split('T')[0]; }
+function fmtMoney(n) { return '$'+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function scoreColor(s) { if(s>=4) return 'var(--green)'; if(s>=3) return 'var(--yellow)'; return 'var(--red)'; }
+
+// ── TOAST ──────────────────────────────────────────────────────────────────
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = '✓ '+msg;
+  t.style.display = 'block';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2500);
+}
+
+// ── NAVIGATION ─────────────────────────────────────────────────────────────
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.getElementById('nav-'+id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// ── PROTOCOLS ──────────────────────────────────────────────────────────────
+function toggleProtocol(id) {
+  document.getElementById(id).classList.toggle('open');
+}
+
+// ── COUNTDOWN ──────────────────────────────────────────────────────────────
+function updateCountdown() {
+  const target = new Date('2026-03-16T00:00:00');
+  const now = new Date();
+  const diff = target - now;
+  const el = document.getElementById('countdown-days');
+  if (diff <= 0) { el.textContent = '🌴'; el.style.fontSize = '48px'; return; }
+  const days = Math.ceil(diff / (1000*60*60*24));
+  el.textContent = days;
+}
+
+// ── PHYSIOLOGICAL SIGH ─────────────────────────────────────────────────────
+let sighState = 'ready', sighRound = 0, sighTimer;
+function showSighStep(id) {
+  document.querySelectorAll('#proto-sigh .practice-step').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function startSigh() {
+  sighRound = 1;
+  showSighStep('sigh-breath');
+  document.getElementById('sigh-btn').textContent = 'Running...';
+  document.getElementById('sigh-btn').disabled = true;
+  runSighRound();
+}
+
+function runSighRound() {
+  const circle = document.getElementById('sigh-circle');
+  const inst = document.getElementById('sigh-instruction');
+  const roundLabel = document.getElementById('sigh-round-label');
+  roundLabel.textContent = 'ROUND '+sighRound+' OF 2';
+
+  // Phase 1: Short inhale
+  circle.className = 'breath-circle inhale';
+  circle.textContent = 'Inhale';
+  inst.textContent = 'Short first inhale through nose...';
+  setTimeout(() => {
+    // Phase 2: Second inhale
+    inst.textContent = 'Second inhale — top off the lungs...';
+    setTimeout(() => {
+      // Phase 3: Long exhale
+      circle.className = 'breath-circle exhale';
+      circle.textContent = 'Exhale';
+      inst.textContent = 'Long slow exhale through mouth...';
+      setTimeout(() => {
+        circle.className = 'breath-circle';
+        if (sighRound < 2) {
+          sighRound++;
+          setTimeout(runSighRound, 800);
+        } else {
+          setTimeout(() => {
+            showSighStep('sigh-done');
+            document.getElementById('sigh-btn').textContent = 'Begin Practice';
+            document.getElementById('sigh-btn').disabled = false;
+          }, 800);
+        }
+      }, 5000);
+    }, 2000);
+  }, 2000);
+}
+
+// ── COLD WATER RESET ───────────────────────────────────────────────────────
+let coldTimer, coldSecs = 30;
+function showColdStep(id) {
+  document.querySelectorAll('#proto-cold .practice-step').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function startCold() {
+  coldSecs = 30;
+  showColdStep('cold-running');
+  document.getElementById('cold-btn').textContent = 'Running...';
+  document.getElementById('cold-btn').disabled = true;
+  document.getElementById('cold-timer').textContent = coldSecs;
+  clearInterval(coldTimer);
+  coldTimer = setInterval(() => {
+    coldSecs--;
+    document.getElementById('cold-timer').textContent = coldSecs;
+    if (coldSecs <= 0) {
+      clearInterval(coldTimer);
+      showColdStep('cold-done');
+      document.getElementById('cold-btn').textContent = 'Start 30-Second Reset';
+      document.getElementById('cold-btn').disabled = false;
+    }
+  }, 1000);
+}
+
+// ── FREEZE RULE BREATH ─────────────────────────────────────────────────────
+let freezeTimer, freezeSecs = 180, breathCycle, breathPhase = 0;
+const breathPhases = [
+  { label: 'INHALE — 4 counts', text: 'Inhale', cls: 'inhale', dur: 4000 },
+  { label: 'EXHALE — 8 counts', text: 'Exhale', cls: 'exhale', dur: 8000 }
+];
+
+function showFreezeStep(id) {
+  document.querySelectorAll('#proto-freeze .practice-step').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function startFreeze() {
+  freezeSecs = 180;
+  breathPhase = 0;
+  showFreezeStep('freeze-running');
+  document.getElementById('freeze-btn').textContent = 'Running...';
+  document.getElementById('freeze-btn').disabled = true;
+  updateFreezeDisplay();
+  clearInterval(freezeTimer);
+  clearTimeout(breathCycle);
+  freezeTimer = setInterval(() => {
+    freezeSecs--;
+    updateFreezeDisplay();
+    if (freezeSecs <= 0) {
+      clearInterval(freezeTimer);
+      clearTimeout(breathCycle);
+      showFreezeStep('freeze-done');
+      document.getElementById('freeze-btn').textContent = 'Start 3-Minute Freeze';
+      document.getElementById('freeze-btn').disabled = false;
+    }
+  }, 1000);
+  runBreathCycle();
+}
+
+function updateFreezeDisplay() {
+  const m = Math.floor(freezeSecs/60);
+  const s = freezeSecs%60;
+  document.getElementById('freeze-timer').textContent = m+':'+(s<10?'0':'')+s;
+}
+
+function runBreathCycle() {
+  if (freezeSecs <= 0) return;
+  const p = breathPhases[breathPhase % 2];
+  document.getElementById('freeze-breath-phase').textContent = p.label;
+  const circle = document.getElementById('freeze-circle');
+  circle.className = 'breath-circle '+p.cls;
+  circle.textContent = p.text;
+  breathPhase++;
+  breathCycle = setTimeout(runBreathCycle, p.dur);
+}
+
+// ── SOMATIC SHAKE ──────────────────────────────────────────────────────────
+let shakeTimer, shakeSecs = 30;
+function showShakeStep(id) {
+  document.querySelectorAll('#proto-shake .practice-step').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function startShake() {
+  shakeSecs = 30;
+  showShakeStep('shake-running');
+  document.getElementById('shake-btn').textContent = 'Running...';
+  document.getElementById('shake-btn').disabled = true;
+  document.getElementById('shake-timer').textContent = shakeSecs;
+  clearInterval(shakeTimer);
+  shakeTimer = setInterval(() => {
+    shakeSecs--;
+    document.getElementById('shake-timer').textContent = shakeSecs;
+    if (shakeSecs <= 0) {
+      clearInterval(shakeTimer);
+      showShakeStep('shake-done');
+      document.getElementById('shake-btn').textContent = 'Start 30-Second Shake';
+      document.getElementById('shake-btn').disabled = false;
+    }
+  }, 1000);
+}
+
+// ── TULUM ANCHOR ───────────────────────────────────────────────────────────
+let anchorTimer, anchorSecs = 10;
+function showAnchorStep(id) {
+  document.querySelectorAll('#proto-anchor .practice-step').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function startAnchor() {
+  anchorSecs = 10;
+  showAnchorStep('anchor-holding');
+  document.getElementById('anchor-btn').textContent = 'Holding...';
+  document.getElementById('anchor-btn').disabled = true;
+  document.getElementById('anchor-timer').textContent = anchorSecs;
+  clearInterval(anchorTimer);
+  anchorTimer = setInterval(() => {
+    anchorSecs--;
+    document.getElementById('anchor-timer').textContent = anchorSecs;
+    if (anchorSecs <= 0) {
+      clearInterval(anchorTimer);
+      showAnchorStep('anchor-done');
+      document.getElementById('anchor-btn').textContent = 'Activate Anchor';
+      document.getElementById('anchor-btn').disabled = false;
+    }
+  }, 1000);
+}
+
+// ── SCORECARD ──────────────────────────────────────────────────────────────
+function getScorecard() {
+  return DB.get('scorecard', DAYS.map(() => ({ state:'', b1:false, b2:false, b3:false, b4:false, b5:false, notes:'' })));
+}
+
+function calcScore(day) { return [day.b1,day.b2,day.b3,day.b4,day.b5].filter(Boolean).length; }
+
+function renderScorecard() {
+  const sc = getScorecard();
+  const tbody = document.getElementById('scorecard-body');
+  tbody.innerHTML = '';
+  sc.forEach((day, i) => {
+    const score = calcScore(day);
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><span class="day-label">${DAYS[i]}<span class="day-date">${DAY_DATES[i]}</span></span></td>
+      <td>
+        <select onchange="setSCState(${i},this.value)" style="width:70px;padding:4px 2px;font-size:10px;background:var(--surface2);border:1px solid var(--border2);border-radius:4px;color:${day.state==='GREEN'?'var(--green)':day.state==='YELLOW'?'var(--yellow)':day.state==='RED'?'var(--red)':'var(--text-dim)'}">
+          <option value="" ${!day.state?'selected':''}>—</option>
+          <option value="GREEN" ${day.state==='GREEN'?'selected':''}>🟢</option>
+          <option value="YELLOW" ${day.state==='YELLOW'?'selected':''}>🟡</option>
+          <option value="RED" ${day.state==='RED'?'selected':''}>🔴</option>
+        </select>
+      </td>
+      ${['b1','b2','b3','b4','b5'].map(b=>`<td><span class="check-btn" onclick="toggleSC(${i},'${b}')">${day[b]?'✅':'⬜'}</span></td>`).join('')}
+      <td><span class="score-badge" style="background:${score>0?scoreColor(score)+'22':'var(--surface2)'};color:${score>0?scoreColor(score):'var(--text-dim)'};">${score}</span></td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  // avg
+  const scored = sc.filter(d => calcScore(d) > 0);
+  const avg = scored.length ? (scored.reduce((a,b)=>a+calcScore(b),0)/scored.length).toFixed(1) : '—';
+  document.getElementById('avg-score-display').textContent = avg;
+  if (avg !== '—') document.getElementById('avg-score-display').style.color = scoreColor(parseFloat(avg));
+
+  // day notes
+  const nc = document.getElementById('day-notes-container');
+  nc.innerHTML = '';
+  sc.forEach((day, i) => {
+    const wrap = document.createElement('div');
+    wrap.style.cssText = 'display:flex;gap:10px;align-items:flex-start;margin-bottom:10px;';
+    wrap.innerHTML = `<div style="min-width:56px;padding-top:10px;font-size:10px;color:var(--text-dim);"><strong style="color:var(--text);display:block;">${DAYS[i]}</strong>${DAY_DATES[i]}</div>`;
+    const ta = document.createElement('textarea');
+    ta.value = day.notes || '';
+    ta.placeholder = 'What did you notice today?';
+    ta.style.flex = '1';
+    ta.addEventListener('blur', () => { setSCNotes(i, ta.value); });
+    wrap.appendChild(ta);
+    nc.appendChild(wrap);
+  });
+}
+
+function toggleSC(i, field) {
+  const sc = getScorecard();
+  sc[i][field] = !sc[i][field];
+  DB.set('scorecard', sc);
+  renderScorecard();
+  updateDashboard();
+}
+
+function setSCState(i, val) {
+  const sc = getScorecard();
+  sc[i].state = val;
+  DB.set('scorecard', sc);
+  renderScorecard();
+}
+
+function setSCNotes(i, val) {
+  const sc = getScorecard();
+  sc[i].notes = val;
+  DB.set('scorecard', sc);
+}
+
+// ── TRADE JOURNAL ──────────────────────────────────────────────────────────
+function toggleTradeForm() {
+  const f = document.getElementById('trade-form');
+  const b = document.getElementById('trade-form-btn');
+  if (f.style.display === 'none') {
+    f.style.display = 'block';
+    b.textContent = '✕ Cancel';
+    document.getElementById('tf-date').value = today();
+    f.scrollIntoView({behavior:'smooth'});
+  } else {
+    f.style.display = 'none';
+    b.textContent = '+ Log New Trade';
+  }
+}
+
+function saveTrade() {
+  const t = {
+    id: Date.now(),
+    date: document.getElementById('tf-date').value,
+    session: document.getElementById('tf-session').value,
+    state: document.getElementById('tf-state').value,
+    setup: document.getElementById('tf-setup').value,
+    entry: document.getElementById('tf-entry').value,
+    stop: document.getElementById('tf-stop').value,
+    target: document.getElementById('tf-target').value,
+    exit: document.getElementById('tf-exit').value,
+    pips: parseFloat(document.getElementById('tf-pips').value) || 0,
+    exitcost: parseFloat(document.getElementById('tf-exitcost').value) || 0,
+    freeze: document.getElementById('tf-freeze').value,
+    priceafter: document.getElementById('tf-priceafter').value,
+    setupq: document.getElementById('tf-setupq').value,
+    execq: document.getElementById('tf-execq').value,
+    thesis: document.getElementById('tf-thesis').value,
+    emotion: document.getElementById('tf-emotion').value
+  };
+  const trades = DB.get('trades', []);
+  trades.unshift(t);
+  DB.set('trades', trades);
+  toggleTradeForm();
+  renderTrades();
+  updateDashboard();
+  showToast('Trade logged');
+}
+
+function renderTrades() {
+  const trades = DB.get('trades', []);
+  const total = trades.length;
+  const wins = trades.filter(t => t.pips > 0).length;
+  const totalPips = trades.reduce((a,t) => a + (t.pips||0), 0);
+  const totalCost = trades.reduce((a,t) => a + (t.exitcost||0), 0);
+
+  document.getElementById('tj-count').textContent = total;
+  document.getElementById('tj-winrate').textContent = total ? Math.round(wins/total*100)+'%' : '—';
+  document.getElementById('tj-pips').textContent = (totalPips>0?'+':'')+totalPips;
+  document.getElementById('tj-pips').style.color = totalPips >= 0 ? 'var(--green)' : 'var(--red)';
+  document.getElementById('tj-exitcost').textContent = totalCost > 0 ? '-'+totalCost : '0';
+  document.getElementById('exit-cost-total').textContent = totalCost;
+
+  const container = document.getElementById('trade-log-container');
+  if (!trades.length) {
+    container.innerHTML = '<div class="empty"><span class="empty-icon">📊</span>No trades yet. First session: March 16, NY open 6:30 AM PT.</div>';
+    return;
+  }
+  container.innerHTML = '';
+  trades.forEach(t => {
+    const div = document.createElement('div');
+    div.className = 'trade-row';
+    const stateTag = t.state === 'GREEN' ? 'tag-green' : t.state === 'YELLOW' ? 'tag-yellow' : 'tag-red';
+    const freezeTag = t.freeze && t.freeze.startsWith('YES') ? 'tag-green' : 'tag-red';
+    div.innerHTML = `
+      <div class="trade-info">
+        <div class="t-date">${t.date} · <span class="tag tag-gold" style="font-size:9px;">${t.session}</span> · <span class="tag ${stateTag}" style="font-size:9px;">${t.state}</span> · <span class="tag ${freezeTag}" style="font-size:9px;">FREEZE: ${t.freeze&&t.freeze.startsWith('YES')?'✓':'✗'}</span></div>
+        <div class="t-setup">${t.setup || 'No setup noted'}</div>
+        ${t.exitcost > 0 ? `<div class="t-note" style="color:var(--red);">⚠ Exit cost: ${t.exitcost} pips · ${t.priceafter}</div>` : ''}
+        ${t.emotion ? `<div class="t-note">${t.emotion}</div>` : ''}
+      </div>
+      <div>
+        <div class="trade-pips" style="color:${t.pips >= 0 ? 'var(--green)' : 'var(--red)'};">${t.pips >= 0 ? '+' : ''}${t.pips}</div>
+        <div style="font-size:9px;color:var(--text-dim);text-align:right;">pips</div>
+        <button onclick="deleteTrade(${t.id})" style="background:none;border:none;color:var(--text-dim);font-size:14px;cursor:pointer;margin-top:4px;display:block;margin-left:auto;" title="Delete">✕</button>
+      </div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function deleteTrade(id) {
+  const trades = DB.get('trades',[]).filter(t => t.id !== id);
+  DB.set('trades', trades);
+  renderTrades();
+  updateDashboard();
+}
+
+// ── ACCOUNT ────────────────────────────────────────────────────────────────
+function updateBalance() {
+  const val = parseFloat(document.getElementById('acc-new-bal').value);
+  const note = document.getElementById('acc-note').value;
+  if (isNaN(val) || val <= 0) return;
+  const acc = DB.get('account', { start:1500, current:1500, target:4500, entries:[] });
+  acc.current = val;
+  acc.entries.unshift({ id:Date.now(), date:today(), balance:val, note });
+  DB.set('account', acc);
+  document.getElementById('acc-new-bal').value = '';
+  document.getElementById('acc-note').value = '';
+  renderAccount();
+  updateDashboard();
+  showToast('Balance updated');
+}
+
+function renderAccount() {
+  const acc = DB.get('account', { start:1500, current:1500, target:4500, entries:[] });
+  const cur = acc.current || 1500;
+  const start = acc.start || 1500;
+  const target = acc.target || 4500;
+  const gain = cur - start;
+  const pct = start > 0 ? (gain/start*100) : 0;
+  const remaining = target - cur;
+  const progress = Math.min(100, Math.max(2, (cur-start)/(target-start)*100));
+
+  document.getElementById('acc-balance').textContent = fmtMoney(cur);
+  document.getElementById('acc-remaining').textContent = fmtMoney(remaining);
+  document.getElementById('acc-prog-pct').textContent = Math.max(0,progress).toFixed(1)+'%';
+  document.getElementById('acc-progress').style.width = progress+'%';
+  document.getElementById('acc-gain').textContent = (gain>=0?'+':'')+fmtMoney(gain);
+  document.getElementById('acc-gain').style.color = gain >= 0 ? 'var(--green)' : 'var(--red)';
+  document.getElementById('acc-pct').textContent = (pct>=0?'+':'')+pct.toFixed(1)+'%';
+  document.getElementById('acc-pct').style.color = pct >= 0 ? 'var(--green)' : 'var(--red)';
+  document.getElementById('acc-togo').textContent = fmtMoney(remaining);
+
+  const hc = document.getElementById('acc-history-container');
+  if (!acc.entries || !acc.entries.length) {
+    hc.innerHTML = '<div class="empty"><span class="empty-icon">📈</span>No entries yet.</div>';
+    return;
+  }
+  hc.innerHTML = '';
+  acc.entries.forEach(e => {
+    const div = document.createElement('div');
+    div.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);';
+    div.innerHTML = `
+      <div>
+        <div style="font-size:12px;color:var(--text-dim);">${e.date}</div>
+        <div style="font-size:13px;color:var(--text);margin-top:2px;">${e.note||''}</div>
+      </div>
+      <div style="font-family:'DM Mono',monospace;font-size:16px;color:var(--gold);">${fmtMoney(e.balance)}</div>
+    `;
+    hc.appendChild(div);
+  });
+}
+
+// ── IDENTITY AUDIT ─────────────────────────────────────────────────────────
+function saveIdentityAudit() {
+  const q1 = document.getElementById('ia-q1').value.trim();
+  const q2 = document.getElementById('ia-q2').value.trim();
+  const q3 = document.getElementById('ia-q3').value.trim();
+  if (!q1 && !q2 && !q3) return;
+  const entries = DB.get('identity', []);
+  entries.unshift({ id:Date.now(), date:today(), q1, q2, q3 });
+  DB.set('identity', entries);
+  document.getElementById('ia-q1').value = '';
+  document.getElementById('ia-q2').value = '';
+  document.getElementById('ia-q3').value = '';
+  renderIdentityHistory();
+  showToast('Identity audit saved');
+}
+
+function renderIdentityHistory() {
+  const entries = DB.get('identity', []);
+  const histEl = document.getElementById('ia-history');
+  const container = document.getElementById('ia-history-container');
+  if (!entries.length) { histEl.style.display='none'; return; }
+  histEl.style.display = 'block';
+  container.innerHTML = '';
+  entries.forEach(e => {
+    const div = document.createElement('div');
+    div.className = 'entry';
+    div.innerHTML = `
+      <div class="entry-date">${e.date}</div>
+      ${e.q1 ? `<div class="entry-section-label">Becoming</div><div class="entry-text">${e.q1}</div>` : ''}
+      ${e.q2 ? `<div class="entry-section-label">Evidence</div><div class="entry-text">${e.q2}</div>` : ''}
+      ${e.q3 ? `<div class="entry-section-label">Today's Behavior</div><div class="entry-text">${e.q3}</div>` : ''}
+    `;
+    container.appendChild(div);
+  });
+}
+
+// ── EVENING RELEASE ────────────────────────────────────────────────────────
+function saveRelease() {
+  const well = document.getElementById('rel-well').value.trim();
+  const rel = document.getElementById('rel-release').value.trim();
+  if (!well && !rel) return;
+  const entries = DB.get('release', []);
+  entries.unshift({ id:Date.now(), date:today(), well, release:rel });
+  DB.set('release', entries);
+  document.getElementById('rel-well').value = '';
+  document.getElementById('rel-release').value = '';
+  renderReleaseHistory();
+  showToast('Day released ✓');
+}
+
+function renderReleaseHistory() {
+  const entries = DB.get('release', []);
+  const histEl = document.getElementById('release-history');
+  const container = document.getElementById('release-history-container');
+  if (!entries.length) { histEl.style.display='none'; return; }
+  histEl.style.display = 'block';
+  container.innerHTML = '';
+  entries.forEach(e => {
+    const div = document.createElement('div');
+    div.className = 'entry';
+    div.innerHTML = `
+      <div class="entry-date">${e.date}</div>
+      ${e.well ? `<div class="entry-section-label" style="color:var(--green);">✓ Did Well</div><div class="entry-text">${e.well}</div>` : ''}
+      ${e.release ? `<div class="entry-section-label">∿ Released</div><div class="entry-text">${e.release}</div>` : ''}
+    `;
+    container.appendChild(div);
+  });
+}
+
+// ── LETTERS ────────────────────────────────────────────────────────────────
+function saveLetter() {
+  const body = document.getElementById('letter-body').value.trim();
+  const date = document.getElementById('letter-date').value;
+  if (!body) return;
+  const letters = DB.get('letters', []);
+  letters.unshift({ id:Date.now(), date:today(), weekOf:date, body });
+  DB.set('letters', letters);
+  document.getElementById('letter-body').value = '';
+  renderLetters();
+  showToast('Letter saved');
+}
+
+function renderLetters() {
+  const letters = DB.get('letters', []);
+  const histEl = document.getElementById('letters-history');
+  const container = document.getElementById('letters-history-container');
+  if (!letters.length) { histEl.style.display='none'; return; }
+  histEl.style.display = 'block';
+  container.innerHTML = '';
+  letters.forEach(l => {
+    const div = document.createElement('div');
+    div.className = 'entry';
+    div.innerHTML = `
+      <div class="entry-date">Week of ${l.weekOf} · Written ${l.date}</div>
+      <div class="letter-text">${l.body}</div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+// ── DASHBOARD UPDATE ───────────────────────────────────────────────────────
+function updateDashboard() {
+  const acc = DB.get('account', {start:1500,current:1500,target:4500});
+  const trades = DB.get('trades', []);
+  const sc = getScorecard();
+
+  const cur = acc.current || 1500;
+  const start = acc.start || 1500;
+  const target = acc.target || 4500;
+  const gain = cur - start;
+  const pct = start > 0 ? (gain/start*100) : 0;
+  const progress = Math.min(100, Math.max(2, (cur-start)/(target-start)*100));
+  const totalCost = trades.reduce((a,t)=>a+(t.exitcost||0),0);
+
+  document.getElementById('dash-balance').textContent = fmtMoney(cur);
+  document.getElementById('dash-gain').textContent = (gain>=0?'+':'')+fmtMoney(gain);
+  document.getElementById('dash-gain').style.color = gain >= 0 ? 'var(--green)' : 'var(--red)';
+  document.getElementById('dash-pct').textContent = (pct>=0?'+':'')+pct.toFixed(1)+'% return';
+  document.getElementById('dash-exitcost').textContent = totalCost+' pips';
+  document.getElementById('dash-progress').style.width = progress+'%';
+  document.getElementById('dash-prog-pct').textContent = Math.max(0,progress).toFixed(0)+'%';
+
+  const scored = sc.filter(d => calcScore(d) > 0);
+  const avg = scored.length ? (scored.reduce((a,b)=>a+calcScore(b),0)/scored.length).toFixed(1) : '—';
+  document.getElementById('dash-score').textContent = avg;
+  if (avg !== '—') document.getElementById('dash-score').style.color = scoreColor(parseFloat(avg));
+
+  // today's checklist
+  const checklistEl = document.getElementById('todays-checklist');
+  const items = [
+    { label: 'Morning pages (3 pages longhand)', key:'checklist_b1' },
+    { label: 'Identity audit completed', key:'checklist_b2' },
+    { label: 'Physiological sigh before session', key:'checklist_b3' },
+    { label: 'Tulum anchor activated', key:'checklist_b4' },
+    { label: 'Trade thesis written before entry', key:'checklist_b5' },
+    { label: 'Freeze rule honored', key:'checklist_b6' },
+    { label: 'Evening release done', key:'checklist_b7' },
+    { label: 'Somatic shake completed', key:'checklist_b8' },
+  ];
+  const todayChecks = DB.get('today_checks_'+today(), {});
+  checklistEl.innerHTML = '';
+  items.forEach(item => {
+    const checked = todayChecks[item.key] || false;
+    const div = document.createElement('div');
+    div.style.cssText = 'display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);cursor:pointer;';
+    div.innerHTML = `<span style="font-size:20px;">${checked?'✅':'⬜'}</span><span style="font-size:13px;color:${checked?'var(--text-dim)':'var(--text)'};${checked?'text-decoration:line-through;':''}">${item.label}</span>`;
+    div.onclick = () => {
+      const checks = DB.get('today_checks_'+today(), {});
+      checks[item.key] = !checks[item.key];
+      DB.set('today_checks_'+today(), checks);
+      updateDashboard();
+    };
+    checklistEl.appendChild(div);
+  });
+}
+
+// ── INIT ───────────────────────────────────────────────────────────────────
+function init() {
+  updateCountdown();
+  setInterval(updateCountdown, 60000);
+
+  // set dates
+  document.getElementById('audit-today-date').textContent = today();
+  document.getElementById('release-today-date').textContent = today();
+  document.getElementById('letter-date').value = today();
+
+  renderScorecard();
+  renderTrades();
+  renderAccount();
+  renderIdentityHistory();
+  renderReleaseHistory();
+  renderLetters();
+  updateDashboard();
+}
+
+init();
+</script>
+</body>
+</html>
